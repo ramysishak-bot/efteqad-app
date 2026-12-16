@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>نظام متابعة الافتقاد | الخدمة</title>
+  
+  <!-- خطوط عربية واضحة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- مكتبات خارجية خفيفة للرسوم البيانية وملفات Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --secondary: #0f172a;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 2px 8px rgba(0,0,0,0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light: #1e293b;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 4px 12px rgba(0,0,0,0.3);
+      --success-bg: rgba(22, 163, 74, 0.2);
+      --warning-bg: rgba(217, 119, 6, 0.2);
+      --danger-bg: rgba(220, 38, 38, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    /* الشريط العلوي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .badge-status {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    .online-badge { background: var(--success-bg); color: var(--success); }
+    .offline-badge { background: var(--danger-bg); color: var(--danger); }
+    .sync-badge { background: var(--warning-bg); color: var(--warning); cursor: pointer; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* الحاوية الرئيسية */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* البطاقات */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* الأزرار والمدخلات */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .filters-row { grid-template-columns: 2fr 1fr 1fr; }
+    }
+
+    /* بطاقة المخدوم */
+    .member-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--success);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .member-card.late-warning { border-right-color: var(--warning); }
+    .member-card.late-danger { border-right-color: var(--danger); background: linear-gradient(to left, var(--danger-bg), var(--card) 25%); }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .member-name { font-size: 1.05rem; font-weight: 800; }
+    .member-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+    
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-left: 4px;
+    }
+    .tag-absent { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+    .tag-ok { background: var(--success-bg); color: var(--success); border-color: transparent; }
+
+    .member-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-call { background: #0284c7; color: #fff; text-decoration: none; }
+    .action-wa { background: #16a34a; color: #fff; text-decoration: none; }
+
+    /* شريط التنقل السفلي للموبايل */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .nav-item.active { color: var(--primary); background: var(--primary-light); }
+    .nav-item span.icon { font-size: 1.25rem; }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* شاشة الدخول */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    /* الجداول */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 700; }
+
+    /* إخفاء الأقسام */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Loader & Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 2000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      display: none;
+    }
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= شاشة تسجيل الدخول ================= -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:2.5rem;">🤝</div>
+        <h2 style="color:var(--primary); font-weight:800;">نظام متابعة الافتقاد</h2>
+        <p style="color:var(--text-muted); font-size:0.85rem;">تسجيل الدخول للخدام والمسؤولين</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">اسم المستخدم</label>
+          <input type="text" id="loginUsername" class="form-control" required placeholder="أدخل اسم المستخدم" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">كلمة المرور</label>
+          <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-block" style="margin-top:10px;">
+          دخول
+        </button>
+      </form>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openApiConfigModal()">⚙️ إعداد رابط Google Apps Script</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= التطبيق الرئيسي ================= -->
+  <div id="appShell" style="display:none;">
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>🤝 الافتقاد</h1>
+        <span id="netStatusBadge" class="badge-status online-badge">متصل</span>
+        <span id="offlineQueueBadge" class="badge-status sync-badge" style="display:none;" onclick="syncOfflineData()">مزامنة (0)</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="تحديث البيانات" onclick="loadAppData()">🔄</button>
+        <button class="icon-btn" title="الوضع الليلي" onclick="toggleDarkMode()">🌙</button>
+        <button class="icon-btn" title="تسجيل خروج" onclick="logout()">🚪</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. قسم الداشبورد -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">مرحباً، <span id="userGreetingName"></span> 👋</div>
+              <small style="color:var(--text-muted);" id="userRoleLabel"></small>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="dashPeriodFilter" class="form-control" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="renderDashboard()">
+                <option value="7">هذا الأسبوع (7 أيام)</option>
+                <option value="30">هذا الشهر (30 يوم)</option>
+                <option value="custom">فترة مخصصة</option>
+              </select>
+              <button class="btn btn-success btn-sm" onclick="shareWeeklyWhatsAppReport()">📤 تقرير واتساب</button>
+            </div>
+          </div>
+
+          <div id="customDateRange" style="display:none; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <input type="date" id="dashFromDate" class="form-control" onchange="renderDashboard()" />
+            <input type="date" id="dashToDate" class="form-control" onchange="renderDashboard()" />
+          </div>
+        </div>
+
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-value" id="statTotalMembers">0</div>
+            <div class="stat-label">إجمالي المخدومين</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" style="color:var(--success);" id="statFollowedCount">0</div>
+            <div class="stat-label">تم افتقادهم</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" style="color:var(--primary);" id="statFollowRate">0%</div>
+            <div class="stat-label">نسبة الافتقاد</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" style="color:var(--danger);" id="statNotFollowedCount">0</div>
+            <div class="stat-label">لم يُفتقد بعد</div>
+          </div>
+        </div>
+
+        <!-- الرسم البياني لالتزام الخدام (للأدمن فقط) -->
+        <div class="card" id="adminChartCard" style="display:none;">
+          <div class="card-header">
+            <div class="card-title">📊 التزام الخدام بالافتقاد</div>
+          </div>
+          <div style="height:240px; position:relative;">
+            <canvas id="servantsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- قائمة المتعثرين -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" style="color:var(--danger);">⚠️ يحتاجون افتقاد عاجل (متعثرون)</div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem;">
+              <span>تأخر أكثر من</span>
+              <input type="number" id="lateDaysThreshold" value="14" min="1" style="width:55px; padding:4px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center;" onchange="saveSettingsAndRefresh()" />
+              <span>يوم</span>
+            </div>
+          </div>
+          <div id="strugglingMembersList"></div>
+        </div>
+
+        <!-- أعياد ميلاد هذا الشهر -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎂 أعياد ميلاد هذا الشهر</div>
+          </div>
+          <div id="birthdaysList"></div>
+        </div>
+      </section>
+
+      <!-- 2. قسم المخدومين والافتقاد -->
+      <section id="view-members" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 قائمة المخدومين (<span id="filteredMembersCount">0</span>)</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openMemberModal()">+ إضافة مخدوم</button>
+              <button class="btn btn-outline btn-sm" onclick="openImportModal()">📥 استيراد Excel</button>
+              <button class="btn btn-outline btn-sm" onclick="exportMembersExcel()">📤 تصدير</button>
+            </div>
+          </div>
+
+          <div class="filters-row">
+            <input type="text" id="searchMemberInput" class="form-control" placeholder="🔍 بحث بالاسم أو رقم الموبايل..." oninput="renderMembersList()" />
+            <select id="filterGroupSelect" class="form-control" onchange="renderMembersList()">
+              <option value="">كل المجموعات</option>
+            </select>
+            <select id="filterServantSelect" class="form-control" onchange="renderMembersList()">
+              <option value="">كل الخدام</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="setQuickFilter('all')">الكل</button>
+            <button class="btn btn-outline btn-sm" onclick="setQuickFilter('absent')">الغائبين آخر اجتماع</button>
+            <button class="btn btn-outline btn-sm" onclick="setQuickFilter('late')">متأخر افتقادهم</button>
+          </div>
+        </div>
+
+        <div id="membersListContainer"></div>
+      </section>
+
+      <!-- 3. قسم تسجيل الحضور والغياب -->
+      <section id="view-attendance" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 تسجيل حضور الاجتماع</div>
+            <input type="date" id="attendanceDate" class="form-control" style="width:auto;" onchange="renderAttendanceList()" />
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+            تسجيل "غائب" سيضيف المخدوم تلقائياً إلى قائمة المتابعة ويزيد عداد الغياب المتتالي.
+          </p>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <select id="attGroupFilter" class="form-control" onchange="renderAttendanceList()">
+              <option value="">كل المجموعات</option>
+            </select>
+            <button class="btn btn-success" onclick="submitAttendance()">💾 حفظ الحضور</button>
+          </div>
+          <div id="attendanceListContainer"></div>
+        </div>
+      </section>
+
+      <!-- 4. قسم سجل الافتقاد والتقارير -->
+      <section id="view-followups" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📜 سجل الافتقاد السابق</div>
+            <button class="btn btn-outline btn-sm" onclick="exportFollowupsExcel()">📤 تصدير السجل Excel</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>المخدوم</th>
+                  <th>الطريقة</th>
+                  <th>النتيجة</th>
+                  <th>الخادم</th>
+                  <th>ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="followupsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. قسم الإدارة والخدام (أدمن فقط) -->
+      <section id="view-admin" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛡️ إدارة الخدام والصلاحيات</div>
+            <button class="btn btn-primary btn-sm" onclick="openServantModal()">+ إضافة خادم</button>
+          </div>
+          <div id="servantsListContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💾 النسخ الاحتياطي والإعدادات</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="downloadFullBackup()">⬇️ تحميل نسخة احتياطية كاملة (JSON)</button>
+            <button class="btn btn-outline btn-sm" onclick="openApiConfigModal()">⚙️ تغيير رابط Apps Script</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🕵️ سجل النشاط (Logs)</div>
+          </div>
+          <div class="table-responsive" style="max-height:300px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الوقت</th>
+                  <th>المستخدم</th>
+                  <th>الإجراء</th>
+                  <th>التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchView('dashboard', this)">
+        <span class="icon">📊</span>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" onclick="switchView('members', this)">
+        <span class="icon">👥</span>
+        <span>المخدومين</span>
+      </button>
+      <button class="nav-item" onclick="switchView('attendance', this)">
+        <span class="icon">✅</span>
+        <span>الحضور</span>
+      </button>
+      <button class="nav-item" onclick="switchView('followups', this)">
+        <span class="icon">📜</span>
+        <span>السجل</span>
+      </button>
+      <button class="nav-item" id="navAdminBtn" style="display:none;" onclick="switchView('admin', this)">
+        <span class="icon">⚙️</span>
+        <span>الإدارة</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= النوافذ المنبثقة (Modals) ================= -->
+
+  <!-- 1. نافذة تسجيل افتقاد -->
+  <div id="followupModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="followupModalTitle">📝 تسجيل افتقاد</h3>
+        <button class="icon-btn" onclick="closeModal('followupModal')">✕</button>
+      </div>
+      <form onsubmit="submitFollowup(event)">
+        <input type="hidden" id="folMemberId" />
+        <input type="hidden" id="folMemberName" />
+        <div class="form-group">
+          <label class="form-label">تاريخ الافتقاد</label>
+          <input type="date" id="folDate" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">طريقة الافتقاد</label>
+          <select id="folMethod" class="form-control" required>
+            <option value="اتصال هاتفي">📞 اتصال هاتفي</option>
+            <option value="رسالة واتساب">💬 رسالة واتساب</option>
+            <option value="زيارة منزلية">🏠 زيارة منزلية</option>
+            <option value="مقابلة في الكنيسة">⛪ مقابلة في الكنيسة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">نتيجة الافتقاد</label>
+          <select id="folResult" class="form-control" required>
+            <option value="تم الرد - وعد بالحضور">✅ تم الرد - وعد بالحضور</option>
+            <option value="تم الرد - ظروف خاصة/سفر">ℹ️ تم الرد - ظروف خاصة/سفر</option>
+            <option value="تم الرد - مريض يحتاج زيارة">🏥 تم الرد - مريض يحتاج زيارة</option>
+            <option value="لم يرد">📵 لم يرد</option>
+            <option value="الهاتف مغلق">📴 الهاتف مغلق</option>
+            <option value="تم إرسال رسالة">📩 تم إرسال رسالة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ملاحظات إضافية</label>
+          <textarea id="folNotes" class="form-control" rows="3" placeholder="اكتب أي تفاصيل مهمة..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">حفظ الافتقاد</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. نافذة إضافة/تعديل مخدوم -->
+  <div id="memberModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="memberModalTitle">إضافة مخدوم</h3>
+        <button class="icon-btn" onclick="closeModal('memberModal')">✕</button>
+      </div>
+      <form onsubmit="submitMember(event)">
+        <input type="hidden" id="memId" />
+        <div class="form-group">
+          <label class="form-label">الاسم بالكامل *</label>
+          <input type="text" id="memName" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الموبايل *</label>
+          <input type="tel" id="memPhone" class="form-control" required placeholder="01xxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">المجموعة / الفصل *</label>
+          <input type="text" id="memGroup" class="form-control" list="groupsDatalist" required placeholder="مثال: أسرة الأنبا موسى" />
+          <datalist id="groupsDatalist"></datalist>
+        </div>
+        <div class="form-group" id="memServantGroup">
+          <label class="form-label">الخادم المسؤول (نقل/تعيين)</label>
+          <select id="memServantId" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">العنوان</label>
+          <input type="text" id="memAddress" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاريخ الميلاد</label>
+          <input type="date" id="memBirthDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ملاحظات</label>
+          <textarea id="memNotes" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">حفظ البيانات</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. نافذة استيراد Excel/CSV -->
+  <div id="importModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📥 استيراد مخدومين من Excel / CSV</h3>
+        <button class="icon-btn" onclick="closeModal('importModal')">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+        اختر ملف Excel (.xlsx) أو CSV يحتوي على الأعمدة: <b>الاسم</b>، <b>الموبايل</b>، <b>المجموعة</b>، <b>العنوان</b>، <b>تاريخ الميلاد</b>.
+      </p>
+      <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="form-control" onchange="previewExcelFile(event)" />
+      <div id="importPreviewBox" style="margin-top:12px; max-height:200px; overflow-y:auto; display:none;">
+        <p style="font-size:0.85rem; font-weight:700; margin-bottom:6px;">معاينة (<span id="previewCount">0</span> سجل):</p>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>الاسم</th><th>الموبايل</th><th>المجموعة</th></tr></thead>
+            <tbody id="importPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <button id="confirmImportBtn" class="btn btn-success btn-block" style="margin-top:12px; display:none;" onclick="confirmBulkImport()">تأكيد وحفظ البيانات</button>
+    </div>
+  </div>
+
+  <!-- 4. نافذة إضافة/تعديل خادم -->
+  <div id="servantModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="servantModalTitle">إضافة خادم</h3>
+        <button class="icon-btn" onclick="closeModal('servantModal')">✕</button>
+      </div>
+      <form onsubmit="submitServant(event)">
+        <input type="hidden" id="srvId" />
+        <div class="form-group">
+          <label class="form-label">اسم الخادم *</label>
+          <input type="text" id="srvName" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الموبايل</label>
+          <input type="tel" id="srvPhone" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسم المستخدم للدخول *</label>
+          <input type="text" id="srvUsername" class="form-control" required />
+        </div>
+        <div class="form-group" id="srvPassGroup">
+          <label class="form-label">كلمة المرور المبدئية *</label>
+          <input type="text" id="srvPassword" class="form-control" value="123456" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدور</label>
+          <select id="srvRole" class="form-control">
+            <option value="servant">خادم</option>
+            <option value="admin">أدمن (مسؤول)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">المجموعات المسندة (افصل بفاصلة , )</label>
+          <input type="text" id="srvGroups" class="form-control" placeholder="مثال: أسرة 1, أسرة 2" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">الحالة</label>
+          <select id="srvStatus" class="form-control">
+            <option value="active">نشط</option>
+            <option value="disabled">معطل</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">حفظ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. نافذة إجبار تغيير كلمة المرور -->
+  <div id="forcePassModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔐 تغيير كلمة المرور مطلوب</h3>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">
+        لأمان حسابك، يرجى تعيين كلمة مرور جديدة خاصة بك قبل المتابعة.
+      </p>
+      <form onsubmit="submitForceChangePass(event)">
+        <div class="form-group">
+          <label class="form-label">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+          <input type="password" id="newForcePass" class="form-control" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">تحديث كلمة المرور</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. نافذة إعداد رابط الـ API -->
+  <div id="apiConfigModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⚙️ رابط Google Apps Script</h3>
+        <button class="icon-btn" onclick="closeModal('apiConfigModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ضع رابط Web App URL هنا:</label>
+        <input type="url" id="apiUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveApiUrl()">حفظ الرابط</button>
+    </div>
+  </div>
+
+  <!-- 7. سؤال سريع بعد الاتصال -->
+  <div id="postCallPromptModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:2.5rem; margin-bottom:8px;">📞</div>
+      <h3>هل تود تسجيل نتيجة الافتقاد الآن؟</h3>
+      <p id="postCallMemberName" style="color:var(--text-muted); margin:8px 0 16px;"></p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="confirmPostCallFollowup()">نعم، سجّل الآن</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="closeModal('postCallPromptModal')">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyaSRm_Xozogy4t4YtH7Bh698j7Gkw2gaTtZG4Nl4DBjkiWJKm2wwPJNkEH4FbeUvCp/exec"; //[cite: 3]
+
+    let state = {
+      apiUrl: localStorage.getItem('efteqad_api_url') || DEFAULT_API_URL,
+      token: localStorage.getItem('efteqad_token') || null,
+      user: JSON.parse(localStorage.getItem('efteqad_user') || 'null'),
+      members: JSON.parse(localStorage.getItem('efteqad_cache_members') || '[]'),
+      followups: JSON.parse(localStorage.getItem('efteqad_cache_followups') || '[]'),
+      servants: JSON.parse(localStorage.getItem('efteqad_cache_servants') || '[]'),
+      logs: [],
+      offlineQueue: JSON.parse(localStorage.getItem('efteqad_offline_queue') || '[]'),
+      lateDays: Number(localStorage.getItem('efteqad_late_days') || 14),
+      quickFilter: 'all',
+      pendingCallMember: null,
+      importedPreviewData: []
+    };
+
+    let chartInstance = null;
+
+    // تهيئة PWA (Manifest ديناميكي في نفس الملف)
+    function initPWA() {
+      const manifest = {
+        name: "نظام متابعة الافتقاد",
+        short_name: "الافتقاد",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#2563eb",
+        icons: [{
+          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text y='.9em' font-size='75' x='12'>🤝</text></svg>",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+    }
+
+    // عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      if (localStorage.getItem('efteqad_dark') === 'true') document.body.classList.add('dark');
+      document.getElementById('lateDaysThreshold').value = state.lateDays;
+      document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+
+      updateNetworkStatus();
+      window.addEventListener('online', () => { updateNetworkStatus(); syncOfflineData(); });
+      window.addEventListener('offline', updateNetworkStatus);
+
+      // التحقق من العودة من مكالمة هاتفية
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.pendingCallMember) {
+          const m = state.pendingCallMember;
+          document.getElementById('postCallMemberName').innerText = `المخدوم: ${m.Name}`;
+          openModal('postCallPromptModal');
+        }
+      });
+
+      if (state.token && state.user) {
+        showApp();
+        renderAll();
+        if (navigator.onLine) loadAppData();
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function updateNetworkStatus() {
+      const badge = document.getElementById('netStatusBadge');
+      const qBadge = document.getElementById('offlineQueueBadge');
+      if (navigator.onLine) {
+        badge.innerText = 'متصل';
+        badge.className = 'badge-status online-badge';
+      } else {
+        badge.innerText = 'أوفلاين';
+        badge.className = 'badge-status offline-badge';
+      }
+      if (state.offlineQueue.length > 0) {
+        qBadge.style.display = 'inline-block';
+        qBadge.innerText = `مزامنة (${state.offlineQueue.length})`;
+      } else {
+        qBadge.style.display = 'none';
+      }
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('efteqad_dark', document.body.classList.contains('dark'));
+    }
+
+    // استدعاء API
+    async function apiCall(payload) {
+      if (!state.apiUrl) {
+        openApiConfigModal();
+        throw new Error('يرجى ضبط رابط Google Apps Script أولاً');
+      }
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, token: state.token })
+      });
+      const data = await res.json();
+      if (data.unauthorized) {
+        logout();
+        throw new Error(data.message);
+      }
+      return data;
+    }
+
+    // المصادقة
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> جاري الدخول...';
+      try {
+        const res = await apiCall({
+          action: 'login',
+          username: document.getElementById('loginUsername').value,
+          password: document.getElementById('loginPassword').value
+        });
+        if (!res.success) {
+          showToast('❌ ' + res.message);
+        } else {
+          state.token = res.token;
+          state.user = res.user;
+          localStorage.setItem('efteqad_token', res.token);
+          localStorage.setItem('efteqad_user', JSON.stringify(res.user));
+          showApp();
+          if (res.user.mustChangePass) {
+            openModal('forcePassModal');
+          }
+          await loadAppData();
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'دخول';
+      }
+    }
+
+    async function submitForceChangePass(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('newForcePass').value;
+      try {
+        const res = await apiCall({ action: 'changePassword', newPassword });
+        if (res.success) {
+          state.user.mustChangePass = false;
+          localStorage.setItem('efteqad_user', JSON.stringify(state.user));
+          closeModal('forcePassModal');
+          showToast('✅ تم تحديث كلمة المرور بنجاح');
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function logout() {
+      state.token = null;
+      state.user = null;
+      localStorage.removeItem('efteqad_token');
+      localStorage.removeItem('efteqad_user');
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('userGreetingName').innerText = state.user.name;
+      document.getElementById('userRoleLabel').innerText = state.user.role === 'admin' ? 'صلاحية: مسؤول النظام (أدمن)' : 'صلاحية: خادم افتقاد';
+      
+      if (state.user.role === 'admin') {
+        document.getElementById('navAdminBtn').style.display = 'flex';
+        document.getElementById('adminChartCard').style.display = 'block';
+      }
+    }
+
+    async function loadAppData() {
+      if (!navigator.onLine) {
+        showToast('أنت تعمل في وضع الأوفلاين');
+        return;
+      }
+      showToast('🔄 جاري تحديث البيانات...');
+      try {
+        const res = await apiCall({ action: 'getInitialData' });
+        if (res.success) {
+          state.members = res.members || [];
+          state.followups = res.followups || [];
+          state.servants = res.servants || [];
+          state.logs = res.logs || [];
+          localStorage.setItem('efteqad_cache_members', JSON.stringify(state.members));
+          localStorage.setItem('efteqad_cache_followups', JSON.stringify(state.followups));
+          localStorage.setItem('efteqad_cache_servants', JSON.stringify(state.servants));
+          renderAll();
+          showToast('✅ تم التحديث');
+        }
+      } catch (err) {
+        showToast('⚠️ تعذر التحديث: ' + err.message);
+      }
+    }
+
+    function renderAll() {
+      populateFilterDropdowns();
+      renderDashboard();
+      renderMembersList();
+      renderAttendanceList();
+      renderFollowupsTable();
+      if (state.user.role === 'admin') renderAdminSection();
+    }
+
+    function populateFilterDropdowns() {
+      const groups = [...new Set(state.members.map(m => m.Group).filter(Boolean))];
+      const groupOptions = '<option value="">كل المجموعات</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
+      document.getElementById('filterGroupSelect').innerHTML = groupOptions;
+      document.getElementById('attGroupFilter').innerHTML = groupOptions;
+      document.getElementById('groupsDatalist').innerHTML = groups.map(g => `<option value="${g}">`).join('');
+
+      const servantOptions = '<option value="">كل الخدام</option>' + state.servants.map(s => `<option value="${s.ID}">${s.Name}</option>`).join('');
+      document.getElementById('filterServantSelect').innerHTML = servantOptions;
+      document.getElementById('memServantId').innerHTML = '<option value="">-- اختر الخادم --</option>' + state.servants.map(s => `<option value="${s.ID}">${s.Name}</option>`).join('');
+    }
+
+    // حساب الفرق بالأيام
+    function daysSince(dateStr) {
+      if (!dateStr) return 999;
+      const d = new Date(dateStr);
+      if (isNaN(d)) return 999;
+      return Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function saveSettingsAndRefresh() {
+      state.lateDays = Number(document.getElementById('lateDaysThreshold').value) || 14;
+      localStorage.setItem('efteqad_late_days', state.lateDays);
+      renderDashboard();
+      renderMembersList();
+    }
+
+    // ================= الداشبورد =================
+    function renderDashboard() {
+      const period = document.getElementById('dashPeriodFilter').value;
+      document.getElementById('customDateRange').style.display = period === 'custom' ? 'grid' : 'none';
+
+      let startDate = new Date();
+      let endDate = new Date();
+      if (period === 'custom') {
+        const f = document.getElementById('dashFromDate').value;
+        const t = document.getElementById('dashToDate').value;
+        startDate = f ? new Date(f) : new Date(0);
+        endDate = t ? new Date(t + 'T23:59:59') : new Date();
+      } else {
+        startDate.setDate(startDate.getDate() - Number(period));
+      }
+
+      const periodFollowups = state.followups.filter(f => {
+        const d = new Date(f.Date);
+        return d >= startDate && d <= endDate;
+      });
+
+      const followedMemberIds = new Set(periodFollowups.map(f => f.MemberID));
+      const total = state.members.length;
+      const followedCount = state.members.filter(m => followedMemberIds.has(m.ID)).length;
+      const notFollowedCount = total - followedCount;
+      const rate = total > 0 ? Math.round((followedCount / total) * 100) : 0;
+
+      document.getElementById('statTotalMembers').innerText = total;
+      document.getElementById('statFollowedCount').innerText = followedCount;
+      document.getElementById('statFollowRate').innerText = rate + '%';
+      document.getElementById('statNotFollowedCount').innerText = notFollowedCount;
+
+      // المتعثرين
+      const struggling = state.members.filter(m => daysSince(m.LastFollowupDate) >= state.lateDays);
+      const stList = document.getElementById('strugglingMembersList');
+      if (struggling.length === 0) {
+        stList.innerHTML = '<p style="color:var(--success); font-size:0.85rem;">🎉 ممتاز! لا يوجد مخدومون متأخر افتقادهم حالياً.</p>';
+      } else {
+        stList.innerHTML = struggling.slice(0, 15).map(m => {
+          const days = daysSince(m.LastFollowupDate);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+              <div>
+                <strong>${m.Name}</strong> <span class="tag">${m.Group}</span>
+                <div style="font-size:0.75rem; color:var(--danger);">
+                  ${days === 999 ? 'لم يُفتقد مطلقاً' : `آخر افتقاد منذ ${days} يوم`} | غياب متتالي: ${m.AbsentStreak || 0}
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openFollowupModal('${m.ID}', '${m.Name}')">افتقاد</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // أعياد الميلاد هذا الشهر
+      const currentMonth = new Date().getMonth() + 1;
+      const bdays = state.members.filter(m => {
+        if (!m.BirthDate) return false;
+        const d = new Date(m.BirthDate);
+        return (d.getMonth() + 1) === currentMonth;
+      });
+      const bList = document.getElementById('birthdaysList');
+      if (bdays.length === 0) {
+        bList.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">لا توجد أعياد ميلاد مسجلة لهذا الشهر.</p>';
+      } else {
+        bList.innerHTML = bdays.map(m => {
+          const day = new Date(m.BirthDate).getDate();
+          const waText = encodeURIComponent(`كل سنة وأنت طيب يا ${m.Name} 🎂🎉 ربنا يفرح قلبك دايماً!`);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+              <div>🎈 <strong>${m.Name}</strong> - يوم ${day}/${currentMonth}</div>
+              <a href="https://wa.me/${formatPhoneForWA(m.Phone)}?text=${waText}" target="_blank" class="btn btn-success btn-sm">تهنئة واتساب</a>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // رسم بياني للأدمن
+      if (state.user.role === 'admin') {
+        renderServantsChart(followedMemberIds);
+      }
+    }
+
+    function renderServantsChart(followedMemberIds) {
+      const ctx = document.getElementById('servantsChart').getContext('2d');
+      const servants = state.servants.filter(s => s.Role === 'servant');
+      const labels = servants.map(s => s.Name);
+      const doneData = servants.map(s => state.members.filter(m => m.ServantID === s.ID && followedMemberIds.has(m.ID)).length);
+      const pendingData = servants.map(s => state.members.filter(m => m.ServantID === s.ID && !followedMemberIds.has(m.ID)).length);
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'تم افتقادهم', data: doneData, backgroundColor: '#16a34a' },
+            { label: 'لم يُفتقد', data: pendingData, backgroundColor: '#dc2626' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+    }
+
+    function shareWeeklyWhatsAppReport() {
+      const total = document.getElementById('statTotalMembers').innerText;
+      const done = document.getElementById('statFollowedCount').innerText;
+      const rate = document.getElementById('statFollowRate').innerText;
+      const pending = document.getElementById('statNotFollowedCount').innerText;
+
+      const msg = `📊 *تقرير الافتقاد الدوري*\n` +
+        `👤 الخادم/المسؤول: ${state.user.name}\n` +
+        `👥 إجمالي المخدومين: ${total}\n` +
+        `✅ تم افتقادهم: ${done} (${rate})\n` +
+        `⏳ متبقي: ${pending}\n` +
+        `📅 التاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
+      
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // ================= المخدومين والافتقاد =================
+    function setQuickFilter(type) {
+      state.quickFilter = type;
+      renderMembersList();
+    }
+
+    function formatPhoneForWA(phone) {
+      let p = String(phone || '').replace(/\D/g, '');
+      if (p.startsWith('01') && p.length === 11) p = '2' + p;
+      return p;
+    }
+
+    function initiateCall(memberId, memberName, phone) {
+      state.pendingCallMember = { ID: memberId, Name: memberName };
+      window.location.href = `tel:${phone}`;
+    }
+
+    function confirmPostCallFollowup() {
+      const m = state.pendingCallMember;
+      state.pendingCallMember = null;
+      closeModal('postCallPromptModal');
+      if (m) openFollowupModal(m.ID, m.Name, 'اتصال هاتفي');
+    }
+
+    function renderMembersList() {
+      const q = document.getElementById('searchMemberInput').value.trim().toLowerCase();
+      const grp = document.getElementById('filterGroupSelect').value;
+      const srv = document.getElementById('filterServantSelect').value;
+
+      const filtered = state.members.filter(m => {
+        if (q && !String(m.Name).toLowerCase().includes(q) && !String(m.Phone).includes(q)) return false;
+        if (grp && m.Group !== grp) return false;
+        if (srv && m.ServantID !== srv) return false;
+        if (state.quickFilter === 'absent' && Number(m.AbsentStreak || 0) === 0) return false;
+        if (state.quickFilter === 'late' && daysSince(m.LastFollowupDate) < state.lateDays) return false;
+        return true;
+      });
+
+      document.getElementById('filteredMembersCount').innerText = filtered.length;
+      const container = document.getElementById('membersListContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد نتائج مطابقة</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const dSince = daysSince(m.LastFollowupDate);
+        let statusClass = '';
+        if (dSince >= state.lateDays) statusClass = 'late-danger';
+        else if (dSince >= Math.floor(state.lateDays / 2)) statusClass = 'late-warning';
+
+        const servantObj = state.servants.find(s => s.ID === m.ServantID);
+        const waMsg = encodeURIComponent(`أهلاً يا ${m.Name}، وحشتنا جداً في الاجتماع! طمنا عليك 🌟`);
+
+        return `
+          <div class="member-card ${statusClass}">
+            <div class="member-top">
+              <div>
+                <div class="member-name">${m.Name}</div>
+                <div class="member-meta">
+                  <span class="tag">📁 ${m.Group || 'عام'}</span>
+                  ${servantObj ? `<span class="tag">👤 ${servantObj.Name}</span>` : ''}
+                  ${Number(m.AbsentStreak) > 0 ? `<span class="tag tag-absent">غائب ${m.AbsentStreak} مرات</span>` : `<span class="tag tag-ok">منتظم</span>`}
+                  <div style="margin-top:4px;">
+                    📱 ${m.Phone} ${m.Address ? `| 📍 ${m.Address}` : ''}
+                  </div>
+                  <div>
+                    🕒 آخر افتقاد: <b>${m.LastFollowupDate || 'لا يوجد'}</b> ${m.LastFollowupResult ? `(${m.LastFollowupResult})` : ''}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="icon-btn" style="width:32px; height:32px; font-size:0.9rem;" onclick='openMemberModal(${JSON.stringify(m)})'>✏️</button>
+                <button class="icon-btn" style="width:32px; height:32px; font-size:0.9rem;" onclick="deleteMember('${m.ID}')">🗑️</button>
+              </div>
+            </div>
+
+            <div class="member-actions">
+              <button class="btn btn-sm action-call" onclick="initiateCall('${m.ID}', '${m.Name}', '${m.Phone}')">📞 اتصال</button>
+              <a href="https://wa.me/${formatPhoneForWA(m.Phone)}?text=${waMsg}" target="_blank" class="btn btn-sm action-wa" onclick="openFollowupModal('${m.ID}', '${m.Name}', 'رسالة واتساب')">💬 واتساب</a>
+              <button class="btn btn-primary btn-sm" onclick="openFollowupModal('${m.ID}', '${m.Name}')">📝 تسجيل افتقاد</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openFollowupModal(memberId, memberName, defaultMethod = 'اتصال هاتفي') {
+      document.getElementById('folMemberId').value = memberId;
+      document.getElementById('folMemberName').value = memberName;
+      document.getElementById('followupModalTitle').innerText = `📝 افتقاد: ${memberName}`;
+      document.getElementById('folDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('folMethod').value = defaultMethod;
+      document.getElementById('folNotes').value = '';
+      openModal('followupModal');
+    }
+
+    async function submitFollowup(e) {
+      e.preventDefault();
+      const payload = {
+        MemberID: document.getElementById('folMemberId').value,
+        MemberName: document.getElementById('folMemberName').value,
+        Date: document.getElementById('folDate').value,
+        Method: document.getElementById('folMethod').value,
+        Result: document.getElementById('folResult').value,
+        Notes: document.getElementById('folNotes').value
+      };
+
+      closeModal('followupModal');
+
+      const mem = state.members.find(m => m.ID === payload.MemberID);
+      if (mem) {
+        mem.LastFollowupDate = payload.Date;
+        mem.LastFollowupResult = payload.Result;
+      }
+      state.followups.unshift({ ...payload, ServantName: state.user.name });
+      renderAll();
+
+      if (!navigator.onLine) {
+        enqueueOffline('followup', payload);
+        showToast('📴 تم الحفظ محلياً وسيتم المزامنة عند توفر الإنترنت');
+        return;
+      }
+
+      try {
+        await apiCall({ action: 'recordFollowup', followup: payload });
+        showToast('✅ تم تسجيل الافتقاد في الشيت');
+      } catch (err) {
+        enqueueOffline('followup', payload);
+        showToast('⚠️ تم الحفظ محلياً للمزامنة لاحقاً');
+      }
+    }
+
+    // إضافة / تعديل مخدوم
+    function openMemberModal(member = null) {
+      document.getElementById('memberModalTitle').innerText = member ? 'تعديل بيانات مخدوم' : 'إضافة مخدوم جديد';
+      document.getElementById('memId').value = member ? member.ID : '';
+      document.getElementById('memName').value = member ? member.Name : '';
+      document.getElementById('memPhone').value = member ? member.Phone : '';
+      document.getElementById('memGroup').value = member ? member.Group : '';
+      document.getElementById('memServantId').value = member ? member.ServantID : (state.user.role === 'servant' ? state.user.id : '');
+      document.getElementById('memAddress').value = member ? member.Address : '';
+      document.getElementById('memBirthDate').value = member && member.BirthDate ? String(member.BirthDate).split('T')[0] : '';
+      document.getElementById('memNotes').value = member ? member.Notes : '';
+      openModal('memberModal');
+    }
+
+    async function submitMember(e) {
+      e.preventDefault();
+      const member = {
+        ID: document.getElementById('memId').value,
+        Name: document.getElementById('memName').value,
+        Phone: document.getElementById('memPhone').value,
+        Group: document.getElementById('memGroup').value,
+        ServantID: document.getElementById('memServantId').value,
+        Address: document.getElementById('memAddress').value,
+        BirthDate: document.getElementById('memBirthDate').value,
+        Notes: document.getElementById('memNotes').value
+      };
+      closeModal('memberModal');
+      showToast('⏳ جاري الحفظ...');
+      try {
+        const res = await apiCall({ action: 'saveMember', member });
+        if (res.success) {
+          showToast('✅ ' + res.message);
+          await loadAppData();
+        }
+      } catch (err) {
+        enqueueOffline('member', member);
+        showToast('📴 محفوظ محلياً للمزامنة');
+      }
+    }
+
+    async function deleteMember(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا المخدوم؟')) return;
+      try {
+        await apiCall({ action: 'deleteMember', memberId: id });
+        state.members = state.members.filter(m => m.ID !== id);
+        renderAll();
+        showToast('🗑️ تم الحذف');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // ================= الحضور والغياب =================
+    function renderAttendanceList() {
+      const grp = document.getElementById('attGroupFilter').value;
+      const list = state.members.filter(m => !grp || m.Group === grp);
+      const container = document.getElementById('attendanceListContainer');
+
+      container.innerHTML = list.map(m => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--border);">
+          <div>
+            <strong>${m.Name}</strong>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${m.Group}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <label style="cursor:pointer; padding:6px 10px; border-radius:8px; background:var(--success-bg); color:var(--success); font-weight:700; font-size:0.8rem;">
+              <input type="radio" name="att_${m.ID}" value="present" checked /> حاضر
+            </label>
+            <label style="cursor:pointer; padding:6px 10px; border-radius:8px; background:var(--danger-bg); color:var(--danger); font-weight:700; font-size:0.8rem;">
+              <input type="radio" name="att_${m.ID}" value="absent" /> غائب
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitAttendance() {
+      const date = document.getElementById('attendanceDate').value;
+      const grp = document.getElementById('attGroupFilter').value;
+      const list = state.members.filter(m => !grp || m.Group === grp);
+      
+      const records = list.map(m => {
+        const checked = document.querySelector(`input[name="att_${m.ID}"]:checked`);
+        return { memberId: m.ID, status: checked ? checked.value : 'present' };
+      });
+
+      showToast('⏳ جاري حفظ الحضور...');
+      try {
+        const res = await apiCall({ action: 'saveAttendance', date, records });
+        if (res.success) {
+          showToast('✅ ' + res.message);
+          await loadAppData();
+        }
+      } catch (err) {
+        enqueueOffline('attendance', { date, records });
+        showToast('📴 محفوظ محلياً للمزامنة');
+      }
+    }
+
+    // ================= سجل الافتقاد =================
+    function renderFollowupsTable() {
+      const tbody = document.getElementById('followupsTableBody');
+      tbody.innerHTML = state.followups.slice(0, 100).map(f => `
+        <tr>
+          <td>${f.Date}</td>
+          <td><b>${f.MemberName}</b></td>
+          <td>${f.Method}</td>
+          <td>${f.Result}</td>
+          <td>${f.ServantName}</td>
+          <td>${f.Notes || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= الاستيراد والتصدير =================
+    function openImportModal() {
+      document.getElementById('excelFileInput').value = '';
+      document.getElementById('importPreviewBox').style.display = 'none';
+      document.getElementById('confirmImportBtn').style.display = 'none';
+      openModal('importModal');
+    }
+
+    function previewExcelFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const wb = XLSX.read(evt.target.result, { type: 'binary' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+        
+        state.importedPreviewData = rows.map(r => ({
+          Name: r['الاسم'] || r['Name'] || r['name'] || '',
+          Phone: r['الموبايل'] || r['الهاتف'] || r['Phone'] || r['phone'] || '',
+          Group: r['المجموعة'] || r['الفصل'] || r['Group'] || 'عام',
+          Address: r['العنوان'] || r['Address'] || '',
+          BirthDate: r['تاريخ الميلاد'] || r['BirthDate'] || '',
+          Notes: r['ملاحظات'] || r['Notes'] || ''
+        })).filter(x => x.Name);
+
+        document.getElementById('previewCount').innerText = state.importedPreviewData.length;
+        document.getElementById('importPreviewBody').innerHTML = state.importedPreviewData.slice(0, 20).map(r => `
+          <tr><td>${r.Name}</td><td>${r.Phone}</td><td>${r.Group}</td></tr>
+        `).join('');
+        document.getElementById('importPreviewBox').style.display = 'block';
+        document.getElementById('confirmImportBtn').style.display = 'block';
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    async function confirmBulkImport() {
+      closeModal('importModal');
+      showToast('⏳ جاري استيراد البيانات ومنع التكرار...');
+      try {
+        const res = await apiCall({ action: 'bulkImportMembers', members: state.importedPreviewData });
+        if (res.success) {
+          showToast(`✅ تم إضافة ${res.addedCount} مخدوم وتخطي ${res.skippedCount} مكرر`);
+          await loadAppData();
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function exportMembersExcel() {
+      const data = state.members.map(m => ({
+        'الاسم': m.Name,
+        'الموبايل': m.Phone,
+        'المجموعة': m.Group,
+        'العنوان': m.Address,
+        'تاريخ الميلاد': m.BirthDate,
+        'آخر افتقاد': m.LastFollowupDate,
+        'نتيجة آخر افتقاد': m.LastFollowupResult,
+        'مرات الغياب': m.AbsentStreak
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'المخدومين');
+      XLSX.writeFile(wb, `المخدومين_${new Date().toISOString().split('T')[0]}.xlsx`);
+    }
+
+    function exportFollowupsExcel() {
+      const data = state.followups.map(f => ({
+        'التاريخ': f.Date,
+        'المخدوم': f.MemberName,
+        'الخادم': f.ServantName,
+        'الطريقة': f.Method,
+        'النتيجة': f.Result,
+        'ملاحظات': f.Notes
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'سجل_الافتقاد');
+      XLSX.writeFile(wb, `سجل_الافتقاد_${new Date().toISOString().split('T')[0]}.xlsx`);
+    }
+
+    // ================= الإدارة (أدمن) =================
+    function renderAdminSection() {
+      const container = document.getElementById('servantsListContainer');
+      container.innerHTML = state.servants.map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>${s.Name}</strong> <span class="tag">${s.Role === 'admin' ? 'أدمن' : 'خادم'}</span>
+            <span class="tag ${s.Status === 'active' ? 'tag-ok' : 'tag-absent'}">${s.Status === 'active' ? 'نشط' : 'معطل'}</span>
+            <div style="font-size:0.78rem; color:var(--text-muted);">
+              المستخدم: <b>${s.Username}</b> | المجموعات: ${s.AssignedGroups || 'غير محدد'}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick='openServantModal(${JSON.stringify(s)})'>تعديل</button>
+            <button class="btn btn-warning btn-sm" onclick="resetServantPass('${s.ID}', '${s.Name}')">تعيين كلمة سر</button>
+            ${s.ID !== state.user.id ? `<button class="btn btn-danger btn-sm" onclick="deleteServant('${s.ID}')">حذف</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('logsTableBody').innerHTML = state.logs.map(l => `
+        <tr>
+          <td>${l.Timestamp}</td>
+          <td>${l.UserName}</td>
+          <td><b>${l.Action}</b></td>
+          <td>${l.Details}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openServantModal(srv = null) {
+      document.getElementById('servantModalTitle').innerText = srv ? 'تعديل خادم' : 'إضافة خادم جديد';
+      document.getElementById('srvId').value = srv ? srv.ID : '';
+      document.getElementById('srvName').value = srv ? srv.Name : '';
+      document.getElementById('srvPhone').value = srv ? srv.Phone : '';
+      document.getElementById('srvUsername').value = srv ? srv.Username : '';
+      document.getElementById('srvPassGroup').style.display = srv ? 'none' : 'block';
+      document.getElementById('srvRole').value = srv ? srv.Role : 'servant';
+      document.getElementById('srvGroups').value = srv ? srv.AssignedGroups : '';
+      document.getElementById('srvStatus').value = srv ? srv.Status : 'active';
+      openModal('servantModal');
+    }
+
+    async function submitServant(e) {
+      e.preventDefault();
+      const servant = {
+        ID: document.getElementById('srvId').value,
+        Name: document.getElementById('srvName').value,
+        Phone: document.getElementById('srvPhone').value,
+        Username: document.getElementById('srvUsername').value,
+        Password: document.getElementById('srvPassword').value,
+        Role: document.getElementById('srvRole').value,
+        AssignedGroups: document.getElementById('srvGroups').value,
+        Status: document.getElementById('srvStatus').value
+      };
+      closeModal('servantModal');
+      try {
+        const res = await apiCall({ action: 'saveServant', servant });
+        if (res.success) {
+          showToast('✅ ' + res.message);
+          await loadAppData();
+        } else {
+          showToast('❌ ' + res.message);
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function resetServantPass(id, name) {
+      const newPass = prompt(`أدخل كلمة المرور الجديدة للخادم (${name}):`, '123456');
+      if (!newPass) return;
+      try {
+        const res = await apiCall({ action: 'resetServantPassword', servantId: id, newPassword: newPass });
+        if (res.success) showToast('✅ تم تعيين كلمة المرور الجديدة');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteServant(id) {
+      if (!confirm('تأكيد حذف الخادم؟')) return;
+      try {
+        await apiCall({ action: 'deleteServant', servantId: id });
+        await loadAppData();
+        showToast('🗑️ تم حذف الخادم');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function downloadFullBackup() {
+      showToast('⏳ جاري تجهيز النسخة الاحتياطية...');
+      try {
+        const res = await apiCall({ action: 'getFullBackup' });
+        const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Efteqad_Backup_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        showToast('✅ تم تحميل النسخة الاحتياطية');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // ================= وضع الأوفلاين والمزامنة =================
+    function enqueueOffline(type, payload) {
+      state.offlineQueue.push({ type, payload, timestamp: Date.now() });
+      localStorage.setItem('efteqad_offline_queue', JSON.stringify(state.offlineQueue));
+      updateNetworkStatus();
+    }
+
+    async function syncOfflineData() {
+      if (!navigator.onLine || state.offlineQueue.length === 0) return;
+      showToast('🔄 جاري مزامنة البيانات المحفوظة...');
+      try {
+        const res = await apiCall({ action: 'syncOfflineQueue', queue: state.offlineQueue });
+        if (res.success) {
+          state.offlineQueue = [];
+          localStorage.setItem('efteqad_offline_queue', '[]');
+          updateNetworkStatus();
+          showToast(`✅ تمت مزامنة ${res.syncedCount} عملية بنجاح`);
+          await loadAppData();
+        }
+      } catch (err) {
+        showToast('⚠️ تعذرت المزامنة حالياً');
+      }
+    }
+
+    // ================= التنقل والنوافذ =================
+    function switchView(viewId, btn) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openApiConfigModal() {
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      openModal('apiConfigModal');
+    }
+
+    function saveApiUrl() {
+      const url = document.getElementById('apiUrlInput').value.trim();
+      if (!url) return;
+      state.apiUrl = url;
+      localStorage.setItem('efteqad_api_url', url);
+      closeModal('apiConfigModal');
+      showToast('✅ تم حفظ رابط السيرفر');
+    }
+  </script>
+</body>
+</html>
