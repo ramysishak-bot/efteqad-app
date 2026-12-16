@@ -3,54 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#1e40af" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>نظام متابعة الافتقاد | الخدمة</title>
-  
+
   <!-- خطوط عربية واضحة -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+
   <!-- مكتبات خارجية خفيفة للرسوم البيانية وملفات Excel -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
       --primary-light: #eff6ff;
+      --accent: #0ea5e9;
       --secondary: #0f172a;
-      --success: #16a34a;
+      --success: #15803d;
       --success-bg: #dcfce7;
-      --warning: #d97706;
+      --warning: #b45309;
       --warning-bg: #fef3c7;
-      --danger: #dc2626;
+      --danger: #b91c1c;
       --danger-bg: #fee2e2;
-      --bg: #f1f5f9;
+      --bg: #f8fafc;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 2px 8px rgba(0,0,0,0.06);
-      --radius: 14px;
+      --shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -12px rgba(15, 23, 42, 0.14);
+      --radius: 16px;
+      --radius-sm: 11px;
     }
 
     body.dark {
       --primary: #3b82f6;
       --primary-dark: #2563eb;
-      --primary-light: #1e293b;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
+      --primary-light: rgba(59, 130, 246, 0.14);
+      --accent: #38bdf8;
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
       --text-muted: #94a3b8;
-      --border: #334155;
-      --shadow: 0 4px 12px rgba(0,0,0,0.3);
-      --success-bg: rgba(22, 163, 74, 0.2);
-      --warning-bg: rgba(217, 119, 6, 0.2);
-      --danger-bg: rgba(220, 38, 38, 0.2);
+      --border: #1e293b;
+      --shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.65);
+      --success-bg: rgba(21, 128, 61, 0.22);
+      --warning-bg: rgba(180, 83, 9, 0.22);
+      --danger-bg: rgba(185, 28, 28, 0.22);
     }
 
     * {
@@ -64,8 +69,9 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 85px;
-      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: 92px;
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     /* الشريط العلوي */
@@ -73,31 +79,53 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: var(--shadow);
+    }
+
+    body.dark .topbar {
+      background: rgba(17, 24, 39, 0.88);
     }
 
     .topbar-title {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 14px -4px rgba(29, 78, 216, 0.45);
     }
 
     .topbar-title h1 {
       font-size: 1.15rem;
       font-weight: 800;
-      color: var(--primary);
+      letter-spacing: -0.2px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .badge-status {
       font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 20px;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-weight: 700;
     }
     .online-badge { background: var(--success-bg); color: var(--success); }
@@ -107,7 +135,7 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .icon-btn {
@@ -116,26 +144,32 @@
       color: var(--text);
       width: 38px;
       height: 38px;
-      border-radius: 10px;
-      display: flex;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .icon-btn:active { transform: scale(0.95); }
 
     /* الحاوية الرئيسية */
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 16px;
     }
 
     /* البطاقات */
     .card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
       margin-bottom: 16px;
@@ -145,14 +179,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
     .card-title {
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* الإحصائيات */
@@ -163,20 +200,23 @@
       margin-bottom: 16px;
     }
     @media (min-width: 640px) {
-      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
     }
 
     .stat-box {
       background: var(--card);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 16px 14px;
       text-align: center;
       box-shadow: var(--shadow);
+      transition: transform 0.18s ease;
     }
+    .stat-box:hover { transform: translateY(-2px); }
 
     .stat-value {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 800;
       color: var(--primary);
       line-height: 1.2;
@@ -184,14 +224,14 @@
     .stat-label {
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: 4px;
-      font-weight: 600;
+      margin-top: 5px;
+      font-weight: 700;
     }
 
     /* الأزرار والمدخلات */
     .btn {
       padding: 10px 16px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       border: none;
       font-weight: 700;
       font-size: 0.9rem;
@@ -200,30 +240,44 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: 0.2s;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 6px 14px -5px rgba(29, 78, 216, 0.45);
+    }
+    .btn-primary:hover { opacity: 0.95; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-outline {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
     .btn-block { width: 100%; }
 
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+    .form-group { margin-bottom: 13px; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
     .form-control {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .form-control:focus { border-color: var(--primary); }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
 
     .filters-row {
       display: grid;
@@ -240,33 +294,41 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-right: 5px solid var(--success);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: var(--radius);
+      padding: 16px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
-      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .member-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
     }
     .member-card.late-warning { border-right-color: var(--warning); }
-    .member-card.late-danger { border-right-color: var(--danger); background: linear-gradient(to left, var(--danger-bg), var(--card) 25%); }
+    .member-card.late-danger {
+      border-right-color: var(--danger);
+      background: linear-gradient(to left, var(--danger-bg), var(--card) 30%);
+    }
 
     .member-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 10px;
     }
-    .member-name { font-size: 1.05rem; font-weight: 800; }
-    .member-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
-    
+    .member-name { font-size: 1.06rem; font-weight: 800; }
+    .member-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; line-height: 1.6; }
+
     .tag {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
       background: var(--bg);
       border: 1px solid var(--border);
       margin-left: 4px;
+      color: var(--text);
     }
     .tag-absent { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
     .tag-ok { background: var(--success-bg); color: var(--success); border-color: transparent; }
@@ -275,8 +337,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 13px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
@@ -289,13 +351,19 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
       z-index: 100;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark .bottom-nav {
+      background: rgba(17, 24, 39, 0.94);
     }
 
     .nav-item {
@@ -309,17 +377,22 @@
       font-weight: 700;
       gap: 3px;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      transition: color 0.2s ease, background-color 0.2s ease;
     }
-    .nav-item.active { color: var(--primary); background: var(--primary-light); }
-    .nav-item span.icon { font-size: 1.25rem; }
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .nav-item span.icon { font-size: 1.2rem; line-height: 1.1; }
 
     /* النوافذ المنبثقة (Modals) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.6);
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -333,18 +406,20 @@
       max-width: 500px;
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 22px;
       border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 800; }
 
     /* شاشة الدخول */
     .login-wrapper {
@@ -353,42 +428,53 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(29, 78, 216, 0.12), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.1), transparent 45%),
+        var(--bg);
     }
     .login-card {
       background: var(--card);
       width: 100%;
-      max-width: 400px;
-      padding: 28px;
-      border-radius: 18px;
+      max-width: 410px;
+      padding: 30px 26px;
+      border-radius: 22px;
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-lg);
     }
 
     /* الجداول */
-    .table-responsive { overflow-x: auto; }
+    .table-responsive { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); }
-    th { background: var(--bg); font-weight: 700; }
+    th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 800; color: var(--text); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
 
     /* إخفاء الأقسام */
-    .view-section { display: none; }
+    .view-section { display: none; animation: fadeIn 0.22s ease; }
     .view-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Loader & Toast */
     .toast {
       position: fixed;
-      top: 70px;
+      top: 72px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
+      background: #0f172a;
       color: #fff;
       padding: 10px 20px;
-      border-radius: 30px;
+      border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
       z-index: 2000;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      box-shadow: var(--shadow-lg);
       display: none;
+      max-width: 92vw;
+      text-align: center;
     }
     .spinner {
       border: 3px solid rgba(255,255,255,0.3);
@@ -409,10 +495,10 @@
   <!-- ================= شاشة تسجيل الدخول ================= -->
   <div id="loginScreen" class="login-wrapper">
     <div class="login-card">
-      <div style="text-align:center; margin-bottom:20px;">
-        <div style="font-size:2.5rem;">🤝</div>
-        <h2 style="color:var(--primary); font-weight:800;">نظام متابعة الافتقاد</h2>
-        <p style="color:var(--text-muted); font-size:0.85rem;">تسجيل الدخول للخدام والمسؤولين</p>
+      <div style="text-align:center; margin-bottom:22px;">
+        <div class="brand-mark" style="width:54px; height:54px; font-size:1.7rem; margin:0 auto 12px; border-radius:16px;">🤝</div>
+        <h2 style="color:var(--primary); font-weight:800; font-size:1.35rem;">نظام متابعة الافتقاد</h2>
+        <p style="color:var(--text-muted); font-size:0.86rem; margin-top:4px;">تسجيل الدخول للخدام والمسؤولين</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
@@ -424,12 +510,12 @@
           <label class="form-label">كلمة المرور</label>
           <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••" />
         </div>
-        <button type="submit" id="loginBtn" class="btn btn-primary btn-block" style="margin-top:10px;">
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-block" style="margin-top:12px; padding:12px;">
           دخول
         </button>
       </form>
 
-      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
+      <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border); text-align:center;">
         <button type="button" class="btn btn-outline btn-sm" onclick="openApiConfigModal()">⚙️ إعداد رابط Google Apps Script</button>
       </div>
     </div>
@@ -440,7 +526,8 @@
     <!-- الشريط العلوي -->
     <header class="topbar">
       <div class="topbar-title">
-        <h1>🤝 الافتقاد</h1>
+        <div class="brand-mark">🤝</div>
+        <h1>الافتقاد</h1>
         <span id="netStatusBadge" class="badge-status online-badge">متصل</span>
         <span id="offlineQueueBadge" class="badge-status sync-badge" style="display:none;" onclick="syncOfflineData()">مزامنة (0)</span>
       </div>
@@ -457,11 +544,11 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">مرحباً، <span id="userGreetingName"></span> 👋</div>
-              <small style="color:var(--text-muted);" id="userRoleLabel"></small>
+              <div class="card-title" style="font-size:1.08rem;">مرحباً، <span id="userGreetingName"></span> 👋</div>
+              <small style="color:var(--text-muted); font-weight:600;" id="userRoleLabel"></small>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <select id="dashPeriodFilter" class="form-control" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="renderDashboard()">
+            <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+              <select id="dashPeriodFilter" class="form-control" style="width:auto; padding:7px 11px; font-size:0.82rem;" onchange="renderDashboard()">
                 <option value="7">هذا الأسبوع (7 أيام)</option>
                 <option value="30">هذا الشهر (30 يوم)</option>
                 <option value="custom">فترة مخصصة</option>
@@ -478,19 +565,19 @@
 
         <!-- بطاقات الإحصائيات -->
         <div class="stats-grid">
-          <div class="stat-box">
+          <div class="stat-box" style="border-top-color: var(--primary);">
             <div class="stat-value" id="statTotalMembers">0</div>
             <div class="stat-label">إجمالي المخدومين</div>
           </div>
-          <div class="stat-box">
+          <div class="stat-box" style="border-top-color: var(--success);">
             <div class="stat-value" style="color:var(--success);" id="statFollowedCount">0</div>
             <div class="stat-label">تم افتقادهم</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-value" style="color:var(--primary);" id="statFollowRate">0%</div>
+          <div class="stat-box" style="border-top-color: var(--accent);">
+            <div class="stat-value" style="color:var(--accent);" id="statFollowRate">0%</div>
             <div class="stat-label">نسبة الافتقاد</div>
           </div>
-          <div class="stat-box">
+          <div class="stat-box" style="border-top-color: var(--danger);">
             <div class="stat-value" style="color:var(--danger);" id="statNotFollowedCount">0</div>
             <div class="stat-label">لم يُفتقد بعد</div>
           </div>
@@ -510,9 +597,9 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title" style="color:var(--danger);">⚠️ يحتاجون افتقاد عاجل (متعثرون)</div>
-            <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem;">
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-muted); font-weight:700;">
               <span>تأخر أكثر من</span>
-              <input type="number" id="lateDaysThreshold" value="14" min="1" style="width:55px; padding:4px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center;" onchange="saveSettingsAndRefresh()" />
+              <input type="number" id="lateDaysThreshold" value="14" min="1" style="width:56px; padding:4px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center;" onchange="saveSettingsAndRefresh()" />
               <span>يوم</span>
             </div>
           </div>
@@ -567,11 +654,11 @@
             <div class="card-title">📋 تسجيل حضور الاجتماع</div>
             <input type="date" id="attendanceDate" class="form-control" style="width:auto;" onchange="renderAttendanceList()" />
           </div>
-          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
             تسجيل "غائب" سيضيف المخدوم تلقائياً إلى قائمة المتابعة ويزيد عداد الغياب المتتالي.
           </p>
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <select id="attGroupFilter" class="form-control" onchange="renderAttendanceList()">
+          <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+            <select id="attGroupFilter" class="form-control" style="flex:1; min-width:180px;" onchange="renderAttendanceList()">
               <option value="">كل المجموعات</option>
             </select>
             <button class="btn btn-success" onclick="submitAttendance()">💾 حفظ الحضور</button>
@@ -879,7 +966,7 @@
   </div>
 
   <script>
-    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyaSRm_Xozogy4t4YtH7Bh698j7Gkw2gaTtZG4Nl4DBjkiWJKm2wwPJNkEH4FbeUvCp/exec"; //[cite: 3]
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyaSRm_Xozogy4t4YtH7Bh698j7Gkw2gaTtZG4Nl4DBjkiWJKm2wwPJNkEH4FbeUvCp/exec";
 
     let state = {
       apiUrl: localStorage.getItem('efteqad_api_url') || DEFAULT_API_URL,
@@ -905,10 +992,10 @@
         short_name: "الافتقاد",
         start_url: ".",
         display: "standalone",
-        background_color: "#f1f5f9",
-        theme_color: "#2563eb",
+        background_color: "#f8fafc",
+        theme_color: "#1e40af",
         icons: [{
-          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text y='.9em' font-size='75' x='12'>🤝</text></svg>",
+          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d4ed8'/><text y='.9em' font-size='75' x='12'>🤝</text></svg>",
           sizes: "192x192",
           type: "image/svg+xml"
         }]
@@ -1057,7 +1144,7 @@
       document.getElementById('appShell').style.display = 'block';
       document.getElementById('userGreetingName').innerText = state.user.name;
       document.getElementById('userRoleLabel').innerText = state.user.role === 'admin' ? 'صلاحية: مسؤول النظام (أدمن)' : 'صلاحية: خادم افتقاد';
-      
+
       if (state.user.role === 'admin') {
         document.getElementById('navAdminBtn').style.display = 'flex';
         document.getElementById('adminChartCard').style.display = 'block';
@@ -1160,15 +1247,15 @@
       const struggling = state.members.filter(m => daysSince(m.LastFollowupDate) >= state.lateDays);
       const stList = document.getElementById('strugglingMembersList');
       if (struggling.length === 0) {
-        stList.innerHTML = '<p style="color:var(--success); font-size:0.85rem;">🎉 ممتاز! لا يوجد مخدومون متأخر افتقادهم حالياً.</p>';
+        stList.innerHTML = '<p style="color:var(--success); font-size:0.85rem; font-weight:700;">🎉 ممتاز! لا يوجد مخدومون متأخر افتقادهم حالياً.</p>';
       } else {
         stList.innerHTML = struggling.slice(0, 15).map(m => {
           const days = daysSince(m.LastFollowupDate);
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); gap:8px;">
               <div>
                 <strong>${m.Name}</strong> <span class="tag">${m.Group}</span>
-                <div style="font-size:0.75rem; color:var(--danger);">
+                <div style="font-size:0.76rem; color:var(--danger); margin-top:2px;">
                   ${days === 999 ? 'لم يُفتقد مطلقاً' : `آخر افتقاد منذ ${days} يوم`} | غياب متتالي: ${m.AbsentStreak || 0}
                 </div>
               </div>
@@ -1193,7 +1280,7 @@
           const day = new Date(m.BirthDate).getDate();
           const waText = encodeURIComponent(`كل سنة وأنت طيب يا ${m.Name} 🎂🎉 ربنا يفرح قلبك دايماً!`);
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); gap:8px;">
               <div>🎈 <strong>${m.Name}</strong> - يوم ${day}/${currentMonth}</div>
               <a href="https://wa.me/${formatPhoneForWA(m.Phone)}?text=${waText}" target="_blank" class="btn btn-success btn-sm">تهنئة واتساب</a>
             </div>
@@ -1220,8 +1307,8 @@
         data: {
           labels,
           datasets: [
-            { label: 'تم افتقادهم', data: doneData, backgroundColor: '#16a34a' },
-            { label: 'لم يُفتقد', data: pendingData, backgroundColor: '#dc2626' }
+            { label: 'تم افتقادهم', data: doneData, backgroundColor: '#16a34a', borderRadius: 6 },
+            { label: 'لم يُفتقد', data: pendingData, backgroundColor: '#dc2626', borderRadius: 6 }
           ]
         },
         options: {
@@ -1244,7 +1331,7 @@
         `✅ تم افتقادهم: ${done} (${rate})\n` +
         `⏳ متبقي: ${pending}\n` +
         `📅 التاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
-      
+
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1312,7 +1399,7 @@
                   <span class="tag">📁 ${m.Group || 'عام'}</span>
                   ${servantObj ? `<span class="tag">👤 ${servantObj.Name}</span>` : ''}
                   ${Number(m.AbsentStreak) > 0 ? `<span class="tag tag-absent">غائب ${m.AbsentStreak} مرات</span>` : `<span class="tag tag-ok">منتظم</span>`}
-                  <div style="margin-top:4px;">
+                  <div style="margin-top:6px;">
                     📱 ${m.Phone} ${m.Address ? `| 📍 ${m.Address}` : ''}
                   </div>
                   <div>
@@ -1320,9 +1407,9 @@
                   </div>
                 </div>
               </div>
-              <div style="display:flex; gap:4px;">
-                <button class="icon-btn" style="width:32px; height:32px; font-size:0.9rem;" onclick='openMemberModal(${JSON.stringify(m)})'>✏️</button>
-                <button class="icon-btn" style="width:32px; height:32px; font-size:0.9rem;" onclick="deleteMember('${m.ID}')">🗑️</button>
+              <div style="display:flex; gap:5px;">
+                <button class="icon-btn" style="width:34px; height:34px; font-size:0.92rem;" onclick='openMemberModal(${JSON.stringify(m)})'>✏️</button>
+                <button class="icon-btn" style="width:34px; height:34px; font-size:0.92rem;" onclick="deleteMember('${m.ID}')">🗑️</button>
               </div>
             </div>
 
@@ -1441,16 +1528,16 @@
       const container = document.getElementById('attendanceListContainer');
 
       container.innerHTML = list.map(m => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 8px; border-bottom:1px solid var(--border); gap:8px;">
           <div>
             <strong>${m.Name}</strong>
-            <div style="font-size:0.75rem; color:var(--text-muted);">${m.Group}</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">${m.Group}</div>
           </div>
           <div style="display:flex; gap:6px;">
-            <label style="cursor:pointer; padding:6px 10px; border-radius:8px; background:var(--success-bg); color:var(--success); font-weight:700; font-size:0.8rem;">
+            <label style="cursor:pointer; padding:6px 11px; border-radius:9px; background:var(--success-bg); color:var(--success); font-weight:700; font-size:0.8rem;">
               <input type="radio" name="att_${m.ID}" value="present" checked /> حاضر
             </label>
-            <label style="cursor:pointer; padding:6px 10px; border-radius:8px; background:var(--danger-bg); color:var(--danger); font-weight:700; font-size:0.8rem;">
+            <label style="cursor:pointer; padding:6px 11px; border-radius:9px; background:var(--danger-bg); color:var(--danger); font-weight:700; font-size:0.8rem;">
               <input type="radio" name="att_${m.ID}" value="absent" /> غائب
             </label>
           </div>
@@ -1462,7 +1549,7 @@
       const date = document.getElementById('attendanceDate').value;
       const grp = document.getElementById('attGroupFilter').value;
       const list = state.members.filter(m => !grp || m.Group === grp);
-      
+
       const records = list.map(m => {
         const checked = document.querySelector(`input[name="att_${m.ID}"]:checked`);
         return { memberId: m.ID, status: checked ? checked.value : 'present' };
@@ -1512,7 +1599,7 @@
         const wb = XLSX.read(evt.target.result, { type: 'binary' });
         const sheet = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(sheet);
-        
+
         state.importedPreviewData = rows.map(r => ({
           Name: r['الاسم'] || r['Name'] || r['name'] || '',
           Phone: r['الموبايل'] || r['الهاتف'] || r['Phone'] || r['phone'] || '',
@@ -1582,11 +1669,11 @@
     function renderAdminSection() {
       const container = document.getElementById('servantsListContainer');
       container.innerHTML = state.servants.map(s => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;">
           <div>
             <strong>${s.Name}</strong> <span class="tag">${s.Role === 'admin' ? 'أدمن' : 'خادم'}</span>
             <span class="tag ${s.Status === 'active' ? 'tag-ok' : 'tag-absent'}">${s.Status === 'active' ? 'نشط' : 'معطل'}</span>
-            <div style="font-size:0.78rem; color:var(--text-muted);">
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
               المستخدم: <b>${s.Username}</b> | المجموعات: ${s.AssignedGroups || 'غير محدد'}
             </div>
           </div>
